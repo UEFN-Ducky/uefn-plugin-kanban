@@ -30,7 +30,10 @@ def register(api) -> None:
         """The signed-in person's display name and id (cached 30 s)."""
         if time.monotonic() - me_cache["at"] > 30:
             try:
-                from frontend.duckyos_account import get_status
+                try:
+                    from backend.plugin_api import get_status
+                except ImportError:  # app older than backend.plugin_api
+                    from frontend.duckyos_account import get_status
 
                 st = get_status()
                 me_cache.update(name=str(st.get("display_name") or ""), user=str(st.get("user_id") or ""))
@@ -42,7 +45,10 @@ def register(api) -> None:
     def actor() -> dict[str, Any]:
         """A ducky's call is the ducky's (for its person), never the person's own."""
         try:
-            from backend.uefn_plugins.scopes import caller
+            try:
+                from backend.plugin_api import caller
+            except ImportError:  # app older than backend.plugin_api
+                from backend.uefn_plugins.scopes import caller
 
             kind, ducky = caller()
         except Exception:  # noqa: BLE001
@@ -57,7 +63,10 @@ def register(api) -> None:
 
     def push(board_id: str = "") -> None:
         try:
-            from frontend.ui_web.verse_editor.panel_events import push_agent_event
+            try:
+                from backend.plugin_api import push_agent_event
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.verse_editor.panel_events import push_agent_event
 
             push_agent_event({"type": "kanban_changed", "plugin_id": pid, "board": board_id})
         except Exception:  # noqa: BLE001 — the panel also reloads on sync
@@ -348,7 +357,10 @@ def register(api) -> None:
 
     def view_prefs() -> dict[str, Any]:
         try:
-            from frontend.ui_web.plugin_host_api import prefs_plugin_get
+            try:
+                from backend.plugin_api import prefs_plugin_get
+            except ImportError:  # app older than backend.plugin_api
+                from frontend.ui_web.plugin_host_api import prefs_plugin_get
 
             saved = prefs_plugin_get(pid) or {}
         except Exception:  # noqa: BLE001
